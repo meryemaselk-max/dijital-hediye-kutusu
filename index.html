@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dijital Hediye Kutusu</title>
+  <style>
+    :root {
+      --bg: #fdf6f9;
+      --card: #ffffff;
+      --text: #3a2b35;
+      --muted: #7c6875;
+      --box: #e89ab8;
+      --ribbon: #fff3b0;
+      --accent: #9b5de5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, var(--bg), #f3ecff);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .panel, .stage {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 14px 40px rgba(80, 45, 70, 0.08);
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    p.sub { margin: 0 0 20px; color: var(--muted); font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      border: 1.5px solid #eadce6;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--text);
+      background: #fffdfd;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+    button.secondary { background: #f2e8f7; color: #4d2c6b; }
+    .stage { text-align: center; display: none; }
+    .stage.active { display: block; }
+    .animal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #faf2ff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      animation: hop 1.4s ease-in-out infinite;
+    }
+    @keyframes hop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .gift-box {
+      width: 140px;
+      height: 120px;
+      margin: 12px auto 20px;
+      position: relative;
+      cursor: pointer;
+      background: var(--box);
+      border-radius: 14px;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+    }
+    .gift-box::before {
+      content: "";
+      position: absolute;
+      inset: 0 58px;
+      background: var(--ribbon);
+    }
+    .gift-box::after {
+      content: "";
+      position: absolute;
+      top: -16px;
+      left: -8px;
+      right: -8px;
+      height: 30px;
+      background: var(--box);
+      border-radius: 10px;
+      border-bottom: 6px solid var(--ribbon);
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+    .opened .gift-box::after {
+      transform: translateY(-48px) rotate(-8deg);
+      opacity: 0;
+    }
+    .letter {
+      display: none;
+      margin: 18px auto 0;
+      max-width: 520px;
+      background: #fff9fb;
+      border: 1.5px dashed #e6bfd2;
+      border-radius: 20px;
+      padding: 22px;
+      text-align: left;
+    }
+    .opened .letter { display: block; }
+    .flowers { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .reply-box { margin-top: 22px; padding-top: 18px; border-top: 1px solid #f0e4ec; text-align: left; }
+    .notice { margin-top: 10px; font-size: 0.85rem; color: #5b3b7a; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel" id="builder">
+      <h1>Dijital Hediye Kutusu</h1>
+      <p class="sub">Doldur, önizle ve oluşan linki kopyalayıp gönder.</p>
+      <div class="grid">
+        <label>Kimden <input id="from" placeholder="Örn. Zeynep" /></label>
+        <label>Kime <input id="to" placeholder="Örn. Asel" /></label>
+        <label>Kutu Rengi
+          <select id="boxColor">
+            <option value="#e89ab8">Pudra Pembe</option>
+            <option value="#b8a1ff">Lila</option>
+            <option value="#9ad0ec">Gökyüzü</option>
+            <option value="#f4a261">Şeftali</option>
+          </select>
+        </label>
+        <label>Kurdele Rengi
+          <select id="ribbonColor">
+            <option value="#fff3b0">Krem Sarı</option>
+            <option value="#ffffff">İnci Beyaz</option>
+            <option value="#ffcad4">Gül Kurusu</option>
+            <option value="#caffbf">Nane</option>
+          </select>
+        </label>
+        <label>Çiçek Türü
+          <select id="flowerType">
+            <option value="rose">Gül</option>
+            <option value="tulip">Lale</option>
+            <option value="lily">Lilyum</option>
+            <option value="calla">Zambak</option>
+          </select>
+        </label>
+        <label>Çiçek Rengi
+          <select id="flowerColor">
+            <option value="#e63965">Kırmızı</option>
+            <option value="#f7a8c4">Pembe</option>
+            <option value="#fff8f0">Beyaz</option>
+            <option value="#f4c95d">Sarı</option>
+          </select>
+        </label>
+        <label>Getiren Hayvan
+          <select id="animal">
+            <option value="Tavşan">Tavşan</option>
+            <option value="Kedi">Kedi</option>
+            <option value="Ayıcık">Ayıcık</option>
+            <option value="Tilki">Tilki</option>
+            <option value="Kuş">Kuş</option>
+          </select>
+        </label>
+      </div>
+      <label style="margin-top:14px;">Notun <textarea id="note" placeholder="İçinden geçenleri yaz..."></textarea></label>
+      <div class="row">
+        <button id="previewBtn" type="button">Önizle ve Link Oluştur</button>
+      </div>
+      <div class="notice" id="shareOut"></div>
+    </section>
+
+    <section class="stage" id="stage">
+      <div class="animal-badge" id="animalGreeting"></div>
+      <div class="gift-box" id="boxBtn" title="Açmak için tıkla"></div>
+      <div class="letter">
+        <div class="flowers" id="flowers"></div>
+        <div id="letterMeta" style="font-size:0.85rem;color:var(--muted);margin-bottom:8px;"></div>
+        <div id="letterText" style="white-space:pre-line;line-height:1.6;"></div>
+        <div id="incomingReply" class="notice" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="reply-box">
+        <label>Cevabınız veya bir not <textarea id="replyInput" placeholder="Sen de bir cevap yaz..."></textarea></label>
+        <div class="row">
+          <button id="sendReplyBtn" type="button">Cevabımı Linkle Gönder</button>
+          <button id="editBtn" type="button" class="secondary">Yeni Kart Oluştur</button>
+        </div>
+        <div class="notice" id="replyOut"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const animalIcons = {
+      "Tavşan": '<svg width="28" height="28" viewBox="0 0 32 32"><ellipse cx="12" cy="8" rx="3" ry="7" fill="#f4d8e4"/><ellipse cx="20" cy="8" rx="3" ry="7" fill="#f4d8e4"/><circle cx="16" cy="20" r="9" fill="#fff"/><circle cx="13" cy="19" r="1.4" fill="#3a2b35"/><circle cx="19" cy="19" r="1.4" fill="#3a2b35"/></svg>',
+      "Kedi": '<svg width="28" height="28" viewBox="0 0 32 32"><polygon points="7,15 10,6 15,13" fill="#ffd6a5"/><polygon points="25,15 22,6 17,13" fill="#ffd6a5"/><circle cx="16" cy="19" r="9" fill="#ffd6a5"/><circle cx="13" cy="18" r="1.4" fill="#3a2b35"/><circle cx="19" cy="18" r="1.4" fill="#3a2b35"/></svg>',
+      "Ayıcık": '<svg width="28" height="28" viewBox="0 0 32 32"><circle cx="9" cy="10" r="4" fill="#c9976b"/><circle cx="23" cy="10" r="4" fill="#c9976b"/><circle cx="16" cy="19" r="9" fill="#dfa97c"/><circle cx="13" cy="18" r="1.4" fill="#3a2b35"/><circle cx="19" cy="18" r="1.4" fill="#3a2b35"/></svg>',
+      "Tilki": '<svg width="28" height="28" viewBox="0 0 32 32"><polygon points="6,15 9,5 15,13" fill="#f2843b"/><polygon points="26,15 23,5 17,13" fill="#f2843b"/><circle cx="16" cy="19" r="9" fill="#f79d5c"/><circle cx="13" cy="18" r="1.4" fill="#3a2b35"/><circle cx="19" cy="18" r="1.4" fill="#3a2b35"/></svg>',
+      "Kuş": '<svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="17" r="9" fill="#90e0ef"/><polygon points="24,17 30,19 24,21" fill="#ffb703"/><circle cx="19" cy="15" r="1.4" fill="#3a2b35"/></svg>'
+    };
+
+    function flowerSvg(type, color) {
+      const shapes = {
+        rose: `<circle cx="32" cy="30" r="16" fill="${color}"/><circle cx="32" cy="30" r="9" fill="#fff" opacity="0.25"/>`,
+        tulip: `<path d="M16 16 C16 38, 48 38, 48 16 L40 24 L32 12 L24 24 Z" fill="${color}"/>`,
+        lily: `<path d="M32 8 L40 28 L58 34 L38 40 L32 58 L26 40 L6 34 L24 28 Z" fill="${color}"/>`,
+        calla: `<path d="M22 48 C18 22, 34 8, 46 14 C48 28, 38 42, 30 48 Z" fill="${color}"/>`
+      };
+      return `<svg width="64" height="64" viewBox="0 0 64 64"><path d="M32 42 L32 62" stroke="#4a8f5d" stroke-width="4" stroke-linecap="round"/>${shapes[type] || shapes.rose}</svg>`;
+    }
+
+    function readState() {
+      const p = new URLSearchParams(location.search);
+      if (!p.get("to") && !p.get("note")) return null;
+      return {
+        from: p.get("from") || "Biri",
+        to: p.get("to") || "Sen",
+        boxColor: p.get("box") || "#e89ab8",
+        ribbonColor: p.get("ribbon") || "#fff3b0",
+        flowerType: p.get("flower") || "rose",
+        flowerColor: p.get("fcolor") || "#e63965",
+        animal: p.get("animal") || "Tavşan",
+        note: p.get("note") || "",
+        reply: p.get("reply") || ""
+      };
+    }
+
+    function buildUrl(data) {
+      const u = new URL(location.href);
+      u.search = "";
+      Object.entries(data).forEach(([k, v]) => { if (v) u.searchParams.set(k, v); });
+      return u.toString();
+    }
+
+    function renderStage(data) {
+      document.documentElement.style.setProperty("--box", data.boxColor);
+      document.documentElement.style.setProperty("--ribbon", data.ribbonColor);
+      document.getElementById("animalGreeting").innerHTML =
+        `${animalIcons[data.animal] || animalIcons["Tavşan"]}<span>Hey ${data.to}! ${data.from} sana bir not gönderdi.</span>`;
+      document.getElementById("flowers").innerHTML =
+        flowerSvg(data.flowerType, data.flowerColor).repeat(3);
+      document.getElementById("letterMeta").textContent = `Kimden: ${data.from}  •  Kime: ${data.to}`;
+      document.getElementById("letterText").textContent = data.note;
+      document.getElementById("incomingReply").textContent =
+        data.reply ? `Gelen cevap: "${data.reply}"` : "";
+      document.getElementById("stage").classList.add("active");
+      document.getElementById("stage").classList.remove("opened");
+      document.getElementById("builder").style.display = "none";
+      window.__cardData = data;
+    }
+
+    document.getElementById("previewBtn").addEventListener("click", () => {
+      const data = {
+        from: document.getElementById("from").value.trim() || "Biri",
+        to: document.getElementById("to").value.trim() || "Sen",
+        box: document.getElementById("boxColor").value,
+        ribbon: document.getElementById("ribbonColor").value,
+        flower: document.getElementById("flowerType").value,
+        fcolor: document.getElementById("flowerColor").value,
+        animal: document.getElementById("animal").value,
+        note: document.getElementById("note").value.trim() || "Minik bir sürpriz!"
+      };
+      const normalized = {
+        from: data.from, to: data.to, boxColor: data.box, ribbonColor: data.ribbon,
+        flowerType: data.flower, flowerColor: data.fcolor, animal: data.animal, note: data.note, reply: ""
+      };
+      const url = buildUrl(data);
+      history.replaceState(null, "", url);
+      renderStage(normalized);
+      document.getElementById("shareOut").textContent = "Paylaşım linki: " + url;
+    });
+
+    document.getElementById("boxBtn").addEventListener("click", () => {
+      document.getElementById("stage").classList.toggle("opened");
+    });
+
+    document.getElementById("sendReplyBtn").addEventListener("click", () => {
+      const reply = document.getElementById("replyInput").value.trim();
+      if (!reply || !window.__cardData) return;
+      const d = window.__cardData;
+      const url = buildUrl({
+        from: d.from, to: d.to, box: d.boxColor, ribbon: d.ribbonColor,
+        flower: d.flowerType, fcolor: d.flowerColor, animal: d.animal, note: d.note, reply
+      });
+      document.getElementById("replyOut").textContent = "Cevap linki hazır (geri atabilirsin): " + url;
+    });
+
+    document.getElementById("editBtn").addEventListener("click", () => {
+      history.replaceState(null, "", location.pathname);
+      document.getElementById("stage").classList.remove("active");
+      document.getElementById("builder").style.display = "block";
+    });
+
+    const initial = readState();
+    if (initial) renderStage(initial);
+  </script>
+</body>
+</html>
